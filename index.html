@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>NSIA Asset Management · Pilotage des fonds</title>
+<link rel="icon" href="assets/logo-nsia.png">
+<style>
+@font-face{font-family:Inter;src:url(assets/inter.woff2) format('woff2');font-weight:100 900}
+:root{--nav:#1f2a5e;--nav2:#0f245c;--or:#d49e0a;--or2:#f3e3b5;--bleu:#1d85f4;--enc:#141a33;--gris:#66686f;--fil:#e4e7ef;--fond:#f5f6fa;--vert:#14915f;--rouge:#c8362b}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--fond);color:var(--enc);font-size:14px}
+header{background:linear-gradient(120deg,var(--nav2),var(--nav));color:#fff;padding:14px 28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header img{height:46px;border-radius:6px}header .t{flex:1;min-width:200px}header h1{margin:0;font-size:19px;font-weight:700}header p{margin:2px 0 0;opacity:.75;font-size:12.5px}
+.live{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:6px 12px;border-radius:20px;font-size:12px}.live b{color:var(--or)}
+.filtres{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--fil);padding:10px 28px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.filtres label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--gris);font-weight:600}
+select{font:inherit;padding:8px 12px;border:1px solid var(--fil);border-radius:8px;background:#fff;min-width:210px}
+.seg{display:flex;border:1px solid var(--fil);border-radius:8px;overflow:hidden}.seg button{font:inherit;border:0;background:#fff;padding:8px 12px;cursor:pointer;color:var(--gris)}.seg button.on{background:var(--nav);color:#fff}
+.note{font-size:11.5px;color:var(--gris);margin-left:auto}
+main{max-width:1320px;margin:0 auto;padding:22px 28px 40px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.k{background:#fff;border:1px solid var(--fil);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}.k:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--or)}
+.k .l{font-size:12px;color:var(--gris);font-weight:600}.k .v{font-size:27px;font-weight:750;margin:6px 0 2px;letter-spacing:-.02em}.k .c{font-size:12px;color:var(--gris)}.up{color:var(--vert)!important}.dn{color:var(--rouge)!important}
+.tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;background:var(--or2);color:#7a5a00;font-weight:600;margin-left:6px;vertical-align:middle}.tag.r{background:#dff3e9;color:#0d6b45}
+.g{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:14px}.g2{grid-template-columns:1fr 1fr}
+.card{background:#fff;border:1px solid var(--fil);border-radius:14px;padding:16px 18px}.card h2{font-size:14.5px;margin:0 0 2px}.card .s{font-size:12px;color:var(--gris);margin:0 0 10px}
+.ch{position:relative;height:270px}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;font-size:11px;text-transform:uppercase;color:var(--gris);letter-spacing:.05em;padding:8px;border-bottom:1px solid var(--fil)}td{padding:9px 8px;border-bottom:1px solid var(--fil)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.al{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--fil)}.al:last-child{border:0}.dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none}.al b{display:block;font-size:13px}.al span{font-size:12px;color:var(--gris)}
+.tw{overflow-x:auto}footer{font-size:11.5px;color:var(--gris);text-align:center;padding:10px 20px 30px;line-height:1.6}
+@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.g,.g2{grid-template-columns:1fr}main,.filtres,header{padding-left:14px;padding-right:14px}select{min-width:0;width:100%}.filtres>div{width:100%}.seg{width:100%}.seg button{flex:1;padding:8px 4px}.note{margin:0}.k .v{font-size:21px}.ch{height:230px}}
+</style></head><body>
+<header><img src="assets/logo-nsia.png" alt="NSIA"><div class="t"><h1>NSIA Asset Management · Pilotage des fonds</h1><p>Direction des opérations et des finances · encours, collecte, frais et alertes des FCP</p></div>
+<div class="live">Valeurs liquidatives au <b id="majvl"></b></div></header>
+<div class="filtres">
+ <div><label>Fonds</label><br><select id="fFonds"></select></div>
+ <div><label>Période</label><br><div class="seg" id="fPer"><button data-p="3">3 mois</button><button data-p="6">6 mois</button><button data-p="ytd" class="on">Depuis janvier</button><button data-p="2025">Année 2025</button><button data-p="24">24 mois</button></div></div>
+ <div class="note">Valeurs liquidatives : publications officielles <span class="tag r">réel</span> · encours, collecte et frais : <span class="tag">illustration</span></div>
+</div>
+<main>
+<section class="kpis">
+ <div class="k"><div class="l">Encours fin de période <span class="tag">illustration</span></div><div class="v" id="kEnc"></div><div class="c" id="kEncC"></div></div>
+ <div class="k"><div class="l">Collecte nette cumulée <span class="tag">illustration</span></div><div class="v" id="kCol"></div><div class="c" id="kColC"></div></div>
+ <div class="k"><div class="l">Frais de gestion cumulés <span class="tag">illustration</span></div><div class="v" id="kFr"></div><div class="c" id="kFrC"></div></div>
+ <div class="k"><div class="l">Performance VL sur la période <span class="tag r">réel</span></div><div class="v" id="kPerf"></div><div class="c" id="kPerfC"></div></div>
+</section>
+<section class="g">
+ <div class="card"><h2>Encours par FCP</h2><p class="s">Fin de mois, en milliards de FCFA</p><div class="ch"><canvas id="cEnc"></canvas></div></div>
+ <div class="card"><h2>Répartition de l'encours</h2><p class="s">Dernier mois de la période</p><div class="ch"><canvas id="cRep"></canvas></div></div>
+</section>
+<section class="g g2">
+ <div class="card"><h2>Collecte nette mensuelle</h2><p class="s">Souscriptions moins rachats, milliards de FCFA</p><div class="ch"><canvas id="cCol"></canvas></div></div>
+ <div class="card"><h2>Valeurs liquidatives, base 100</h2><p class="s">Cours quotidiens publiés, début de période = 100</p><div class="ch"><canvas id="cVl"></canvas></div></div>
+</section>
+<section class="g">
+ <div class="card"><h2>Frais de gestion</h2><p class="s">Millions de FCFA par mois, et cumul</p><div class="ch"><canvas id="cFr"></canvas></div></div>
+ <div class="card"><h2>Alertes</h2><p class="s" id="alS"></p><div id="alertes"></div></div>
+</section>
+<section class="card" style="margin-top:14px"><h2>Détail par fonds</h2><p class="s">Sur la période choisie</p><div class="tw"><table><thead><tr><th>Fonds</th><th>Classe</th><th class="n">Dernière VL (FCFA)</th><th class="n">Perf. VL</th><th class="n">Encours (Md)</th><th class="n">Collecte nette (Md)</th><th class="n">Frais (M)</th></tr></thead><tbody id="tab"></tbody></table></div></section>
+</main>
+<footer>Valeurs liquidatives : historiques quotidiens publiés pour chaque FCP, dernière cotation au <span id="maj2"></span>.<br>Encours, collecte nette et frais de gestion sont des valeurs d'illustration en attendant le branchement de l'outil de tenue de compte ; taux de frais appliqués indicatifs.</footer>
+<script src="assets/chart.umd.min.js"></script><script src="data.js?v=20261214b"></script>
+<script>
+const C=['#1f2a5e','#d49e0a','#1d85f4','#14915f','#8a63d2','#e07a2f'],MO=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const nf=(x,d=1)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}),pc=x=>(x>=0?'+':'')+nf(x*100,2)+' %';
+const lm=m=>MO[+m.slice(5)-1]+' '+m.slice(2,4),fd=s=>new Date(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+majvl.textContent=fd(D.maj_vl);maj2.textContent=fd(D.maj_vl);
+fFonds.innerHTML='<option value="all">Tous les FCP ('+D.fonds.length+')</option>'+D.fonds.map((f,i)=>`<option value="${i}">${f.nom}</option>`).join('');
+let per='ytd',ch={};Chart.defaults.font.family='Inter';Chart.defaults.color='#66686f';
+function mk(id,cfg){ch[id]&&ch[id].destroy();ch[id]=new Chart(document.getElementById(id),cfg)}
+function render(){
+ const sel=fFonds.value,FS=sel==='all'?D.fonds.map((f,i)=>i):[+sel],last=D.mois.length-1;
+ let a=per==='ytd'?D.mois.indexOf('2026-01'):per==='2025'?0:last-(+per)+1;const b=per==='2025'?11:last,M=D.mois.slice(a,b+1),idx=M.map((m,j)=>a+j),d1=per==='2025'?'2025-12-31':'9999';
+ const g=(i,k,j)=>{const r=D.fonds[i].mensuel[j];return r?r[k]:null};
+ const sum=(k,j)=>FS.reduce((s,i)=>s+(g(i,k,j)||0),0);
+ const encF=sum('encours',b),encD=a>0?sum('encours',a-1):null;
+ const col=idx.reduce((s,j)=>s+sum('collecte',j),0),fr=idx.reduce((s,j)=>s+sum('frais',j),0),frPrev=idx.reduce((s,j)=>s+(j-12>=0?sum('frais',j-12):0),0);
+ const d0=D.mois[a]+'-01',perf=i=>{const v=D.fonds[i].vl_jour.filter(p=>p[0]<=d1),o=v.filter(p=>p[0]<d0).pop()||v[0];return v[v.length-1][1]/o[1]-1};
+ const wt=FS.reduce((s,i)=>s+(g(i,'encours',b)||0),0),perfP=FS.reduce((s,i)=>s+perf(i)*(g(i,'encours',b)||0),0)/wt;
+ kEnc.textContent=nf(encF)+' Md';kEncC.innerHTML=encD?`<span class="${encF>=encD?'up':'dn'}">${pc(encF/encD-1)}</span> sur la période`:'';
+ kCol.textContent=(col>=0?'+':'')+nf(col)+' Md';kCol.className='v '+(col>=0?'up':'dn');kColC.textContent=nf(col/encF*100)+' % de l\'encours final';
+ kFr.textContent=nf(fr,0)+' M';kFrC.innerHTML=frPrev?`<span class="${fr>=frPrev?'up':'dn'}">${pc(fr/frPrev-1)}</span> vs même période N-1`:'';
+ kPerf.textContent=pc(perfP);kPerf.className='v '+(perfP>=0?'up':'dn');kPerfC.textContent=FS.length>1?'moyenne pondérée par l\'encours':D.fonds[FS[0]].cat;
+ const L=M.map(lm),tip={callbacks:{label:c=>c.dataset.label+' : '+nf(c.parsed.y)}};
+ mk('cEnc',{type:'bar',data:{labels:L,datasets:FS.map(i=>({label:D.fonds[i].nom,data:idx.map(j=>g(i,'encours',j)),backgroundColor:C[i],borderRadius:3}))},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}},tooltip:tip},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true}}}});
+ mk('cRep',{type:'doughnut',data:{labels:FS.map(i=>D.fonds[i].nom),datasets:[{data:FS.map(i=>g(i,'encours',b)),backgroundColor:FS.map(i=>C[i]),borderWidth:2}]},options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+' : '+nf(c.parsed)+' Md ('+nf(c.parsed/wt*100)+' %)'}}}}});
+ const cs=idx.map(j=>sum('collecte',j));
+ mk('cCol',{type:'bar',data:{labels:L,datasets:[{label:'Collecte nette',data:cs,backgroundColor:cs.map(v=>v>=0?'#14915f':'#c8362b'),borderRadius:4}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tip},scales:{x:{grid:{display:false}}}}});
+ mk('cVl',{type:'line',data:{datasets:FS.map(i=>{const v=D.fonds[i].vl_jour.filter(p=>p[0]>=d0&&p[0]<=d1);const o=v.length?v[0][1]:1;return{label:D.fonds[i].nom,data:v.map(p=>({x:p[0],y:p[1]/o*100})),borderColor:C[i],pointRadius:0,borderWidth:2,tension:.2}})},options:{maintainAspectRatio:false,parsing:true,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}},tooltip:{mode:'index',intersect:false,callbacks:{title:t=>fd(t[0].raw.x),label:c=>c.dataset.label+' : '+nf(c.parsed.y)}}},scales:{x:{type:'category',labels:[...new Set(FS.flatMap(i=>D.fonds[i].vl_jour.filter(p=>p[0]>=d0&&p[0]<=d1).map(p=>p[0])))].sort(),ticks:{maxTicksLimit:6,callback:function(v){const s=this.getLabelForValue(v);return lm(s.slice(0,7))}},grid:{display:false}}}}});
+ const fs=idx.map(j=>sum('frais',j));let cu=0;const cum=fs.map(v=>cu+=v);
+ mk('cFr',{data:{labels:L,datasets:[{type:'bar',label:'Frais du mois',data:fs,backgroundColor:'#d49e0a',borderRadius:4,yAxisID:'y'},{type:'line',label:'Cumul',data:cum,borderColor:'#1f2a5e',pointRadius:2,yAxisID:'y1'}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10}},tooltip:tip},scales:{x:{grid:{display:false}},y1:{position:'right',grid:{display:false}}}}});
+ // alertes
+ const al=[];FS.forEach(i=>{const f=D.fonds[i],r=j=>f.mensuel[j];
+  if(r(last)&&r(last-1)&&r(last).collecte<0&&r(last-1).collecte<0)al.push([2,f.nom+' : rachats nets deux mois de suite',`${nf(r(last-1).collecte)} puis ${nf(r(last).collecte)} Md · à voir avec les distributeurs`]);
+  const v=f.vl_jour,m1=v.filter(p=>p[0]<D.maj_vl.slice(0,7)+'-01').pop();if(m1){const d=v[v.length-1][1]/m1[1]-1;if(d<-0.01)al.push([2,f.nom+' : VL en baisse ce mois',pc(d)+' depuis fin novembre (cotations publiées)'])}
+  const dj=f.vl_der/f.vl_prec-1;if(dj<-0.002)al.push([1,f.nom+' : recul à la dernière cotation',pc(dj)+' le '+fd(D.maj_vl)]);
+  const wl=FS.reduce((s,q)=>s+(g(q,'encours',last)||0),0);if(FS.length>1&&r(last).encours/wl>0.28)al.push([1,f.nom+' : concentration de l\'encours',nf(r(last).encours/wl*100)+' % de l\'encours des FCP']);
+  const pf=perf(i);if(pf>0.15)al.push([0,f.nom+' : performance remarquable',pc(pf)+' sur la période, argument commercial']);});
+ al.sort((x,y)=>y[0]-x[0]);alS.textContent=al.length+' signal'+(al.length>1?'s':'')+' sur la sélection';
+ alertes.innerHTML=al.map(x=>`<div class="al"><div class="dot" style="background:${['#14915f','#d49e0a','#c8362b'][x[0]]}"></div><div><b>${x[1]}</b><span>${x[2]}</span></div></div>`).join('')||'<span class="s">Aucun signal.</span>';
+ tab.innerHTML=FS.map(i=>{const f=D.fonds[i],p=perf(i),c=idx.reduce((s,j)=>s+(g(i,'collecte',j)||0),0),fr=idx.reduce((s,j)=>s+(g(i,'frais',j)||0),0);return`<tr><td><b>${f.nom}</b></td><td>${f.cat}</td><td class="n">${nf(f.vl_der,2)}</td><td class="n ${p>=0?'up':'dn'}">${pc(p)}</td><td class="n">${nf(g(i,'encours',b))}</td><td class="n ${c>=0?'up':'dn'}">${(c>=0?'+':'')+nf(c)}</td><td class="n">${nf(fr,0)}</td></tr>`}).join('');
+}
+fFonds.onchange=render;fPer.querySelectorAll('button').forEach(b=>b.onclick=()=>{fPer.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');per=b.dataset.p;render()});
+render();
+</script></body></html>
