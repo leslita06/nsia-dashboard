@@ -101,13 +101,13 @@ function render(){
  const F=sel==='all'?D.fonds:[D.fonds[+sel]];
  const sum=(j,k)=>F.reduce((s,f)=>s+f.mensuel[j][k],0);
  const enc=idx.map(j=>sum(j,'encours')),col=idx.map(j=>sum(j,'collecte')),fr=idx.map(j=>sum(j,'frais'));
- const encPrev=a>0?sum(a-1,'encours'):enc[0],dEnc=(enc.at(-1)/encPrev-1)*100;
+ const encPrev=a>0?sum(a-1,'encours'):enc[0],dEnc=encPrev?(enc.at(-1)/encPrev-1)*100:0;
  const cTot=col.reduce((s,x)=>s+x,0),fTot=fr.reduce((s,x)=>s+x,0);
  const fPrev=a>=12?F.reduce((s,f)=>{let t=0;for(let j=a-12;j<=b-12;j++)t+=f.mensuel[j].frais;return s+t},0):null;
  let w=0,pw=0;F.forEach(f=>{const {pts,ref}=vlSpan(f,a);if(!pts.length)return;const e=f.mensuel[b].encours;w+=e;pw+=(pts.at(-1)[1]/ref[1]-1)*100*e;});const perf=pw/w;
  const bd=(x,suf)=>`<span class="bd ${Math.abs(x)<.05?'n':x>0?'u':'d'}">${x>0?'▲':x<0?'▼':'■'} ${sg(x)}${suf}</span>`;
  const f0=F[0],v0=vlSpan(f0,a),st0=Math.max(1,Math.floor(v0.pts.length/40)),vb=v0.pts.filter((_,i)=>i%st0==0).map(p=>p[1]);
- const K=[['wal','Encours sous gestion',nf(enc.at(-1)),'Md FCFA',bd(dEnc,' %'),'vs début de période',enc,'#1F2A5E',1],
+ const K=[['wal','Encours sous gestion',nf(enc.at(-1)),'Md FCFA',encPrev?bd(dEnc,' %'):'<span class="bd n">lancé en cours de période</span>',encPrev?'vs début de période':'',enc,'#1F2A5E',1],
   ['flow','Collecte nette',sg(cTot,2),'Md FCFA',`<span class="bd ${cTot>=0?'u':'d'}">${col.filter(x=>x>=0).length}/${col.length} mois positifs</span>`,'',col,cTot>=0?'#0E8A5F':'#C8372D',1],
   ['fee','Frais de gestion',nf(fTot,0),'M FCFA',fPrev?bd((fTot/fPrev-1)*100,' %'):'<span class="bd n">première année</span>',fPrev?'vs même période N-1':'',fr,'#D49E0A',1],
   ['perf','Performance VL',sg(perf,2),'%',`<span class="bd ${perf>=0?'u':'d'}">${perf>=0?'▲':'▼'} ${F.length>1?'pondérée':'publiée'}</span>`,F.length>1?'pondérée par encours':'cotations publiées',vb,'#3E6FB0',0]];
