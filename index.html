@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/logo-nsia.png"><title>NSIA Asset Management · Pilotage des fonds</title>
-<script src="assets/chart.umd.min.js"></script><script src="data.js?v=20261215a"></script>
+<script src="assets/chart.umd.min.js"></script><script src="data.js?v=20261215c"></script>
 <style>
 @font-face{font-family:Inter;src:url(assets/inter.woff2) format('woff2');font-weight:100 900}
 :root{--m:#1F2A5E;--o:#D49E0A;--o2:#F3E3B5;--bg:#F4F5F9;--c:#fff;--t:#141933;--g:#6B7190;--l:#E3E6EF;--up:#0E8A5F;--dn:#C8372D;--upb:#E3F4EC;--dnb:#FBE6E4}
@@ -56,6 +56,7 @@ main{max-width:1320px;margin:-66px auto 0;padding:0 32px 40px;position:relative;
 .f .mini{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--l);margin-top:12px;padding-top:10px;font-size:11px;color:var(--g)}
 .f .mini b{display:block;color:var(--t);font-size:13px;margin-top:2px}
 .bar{height:6px;border-radius:9px;background:#EEF0F5;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--m),var(--o));border-radius:9px;transition:width .8s}
+.sp,.ch{position:relative;min-width:0}.grid>*,.kpis>*,.fds>*{min-width:0}
 footer{max-width:1320px;margin:10px auto 30px;padding:0 32px;font-size:11.5px;color:var(--g);line-height:1.6}
 .neg{color:var(--dn)}.pos{color:var(--up)}
 @media(max-width:1000px){.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.fds{grid-template-columns:1fr 1fr}.al{grid-template-columns:1fr}}
@@ -89,7 +90,7 @@ const dfr=s=>new Date(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long',
 D.fonds.forEach(f=>f.mensuel=f.mensuel.map(m=>m||{vl:0,encours:0,collecte:0,frais:0,absent:1}));
 maj.textContent=dfr(D.maj_vl);maj2.textContent=dfr(D.maj_vl);
 D.fonds.forEach((f,i)=>fFonds.add(new Option(f.nom,i)));
-let per='ytd',sel='all';const charts={},sparks=[];Chart.defaults.font.family='Inter';Chart.defaults.color='#6B7190';
+let per='ytd',sel='all';const charts={},sparks=[];Chart.defaults.font.family='Inter';Chart.defaults.color='#6B7190';Chart.defaults.transitions.resize.animation.duration=0;
 const last=D.mois.length-1;
 function rng(){const a=per==='ytd'?D.mois.indexOf('2026-01'):per==='2025'?0:last-(+per)+1;return [a,per==='2025'?11:last];}
 function vlSpan(f,a){const d0=per==='2025'?'2025-01-01':D.mois[a]+'-01',d1=per==='2025'?'2025-12-31':'9999';const pts=f.vl_jour.filter(p=>p[0]>=d0&&p[0]<=d1);const ref=f.vl_jour.filter(p=>p[0]<d0).pop()||pts[0];return {pts,ref};}
